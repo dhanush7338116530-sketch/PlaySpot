@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlaySpot — Register / Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Rajdhani:wght@600;700&family=Russo+One&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --green-dark: #0b3326;
+      --green-main: #14533d;
+      --green-light: #1f7a58;
+      --gold: #d4a843;
+      --muted: #5c6f65;
+      --danger: #c0392b;
+      --shadow: 0 10px 30px rgba(11, 51, 38, 0.18);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(31, 122, 88, 0.45), rgba(6, 26, 19, 0.92)),
+        url('https://images.unsplash.com/photo-1551958219-acbc608c6377?auto=format&fit=crop&w=1600&q=80') center/cover fixed no-repeat;
+      background-color: #0b3326;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 14px;
+    }
+
+    .auth-card {
+      display: block !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      width: 100%;
+      max-width: 480px;
+      background: #ffffff;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(212, 168, 67, 0.35);
+      position: relative;
+      z-index: 10;
+    }
+
+    .auth-header {
+      background: linear-gradient(135deg, #0b3326 0%, #14533d 100%);
+      color: #fff;
+      text-align: center;
+      padding: 24px 20px 20px;
+      border-bottom: 3px solid var(--gold);
+    }
+
+    .auth-header h1 {
+      font-family: 'Russo One', sans-serif;
+      font-size: 2.15rem;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .auth-header p {
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 600;
+      font-size: 1.02rem;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .role-tabs, .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .tab-btn {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.05rem;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 13px 10px;
+      border: none;
+      background: #e6ede9;
+      color: var(--green-dark);
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .tab-btn:hover { background: #d5e2db; }
+
+    .tab-btn.active {
+      background: var(--green-main);
+      color: #fff;
+    }
+
+    .mode-tabs .tab-btn {
+      background: #f4f7f5;
+      font-size: 0.98rem;
+      border-bottom: 3px solid transparent;
+    }
+
+    .mode-tabs .tab-btn.active {
+      background: #fff;
+      color: var(--green-main);
+      border-bottom-color: var(--gold);
+    }
+
+    .role-note {
+      background: #f0f6f3;
+      color: #163b2d;
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-align: center;
+      padding: 8px 14px;
+      border-bottom: 1px solid #dce6e0;
+    }
+
+    .auth-body {
+      padding: 22px 26px 20px;
+      background: #ffffff;
+    }
+
+    .field { margin-bottom: 14px; }
+
+    .auth-body label {
+      display: block;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: #163b2d;
+      margin-bottom: 6px;
+    }
+
+    .auth-body input {
+      width: 100%;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 500;
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 1.5px solid #cbd6cf;
+      background: #fff;
+      color: #1c2822;
+      outline: none;
+    }
+
+    .auth-body input:focus { border-color: var(--green-main); }
+    .auth-body input::placeholder { color: #8b9a92; font-weight: 400; }
+
+    .otp-row { display: flex; gap: 10px; }
+    .otp-row input { flex: 1; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border: none;
+      border-radius: 11px;
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 1.08rem;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .btn-primary { background: var(--green-main); color: #fff; }
+    .btn-primary:hover { background: var(--green-light); }
+    .btn-gold { background: var(--gold); color: var(--green-dark); }
+    .btn-outline { background: transparent; border: 2px solid var(--green-main); color: var(--green-main); }
+    .btn-sm { padding: 7px 14px; font-size: 0.95rem; white-space: nowrap; }
+
+    #submit-btn {
+      width: 100%;
+      margin-top: 6px;
+      padding: 13px 20px;
+      font-size: 1.12rem;
+      letter-spacing: 1px;
+    }
+
+    .bottom-switch {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid #e4ece7;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .bottom-switch-btn {
+      background: none;
+      border: none;
+      color: var(--green-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: underline;
+      padding: 2px 4px;
+      margin-left: 2px;
+    }
+
+    .bottom-switch-btn:hover { color: var(--green-light); }
+
+    #ps-toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      max-width: 340px;
+      background: var(--green-dark);
+      color: #fff;
+      border-left: 5px solid var(--gold);
+      padding: 14px 18px;
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      z-index: 10000;
+      transform: translateX(130%);
+      transition: transform 0.3s ease;
+      font-size: 0.92rem;
+    }
+    #ps-toast.show { transform: translateX(0); }
+    #ps-toast.error { border-left-color: var(--danger); }
+
+    .loc-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.68);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 16px;
+    }
+    .loc-modal.show { display: flex; }
+
+    .loc-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 24px;
+      max-width: 400px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .loc-modal h2 {
+      font-family: 'Russo One', sans-serif;
+      font-size: 1.45rem;
+      color: var(--green-dark);
+      margin-bottom: 8px;
+    }
+
+    .loc-modal p {
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-card">
+    <div class="auth-header">
+      <h1>Play Spot</h1>
+      <p>Find Grounds • Book Slots • Play Together</p>
+    </div>
+
+    <div class="role-tabs">
+      <button type="button" class="tab-btn active" id="role-player">⚽ Player</button>
+      <button type="button" class="tab-btn" id="role-owner">🏟️ Admin / Turf Owner</button>
+    </div>
+
+    <div class="mode-tabs" id="mode-tabs">
+      <button type="button" class="tab-btn active" id="mode-register">Register</button>
+      <button type="button" class="tab-btn" id="mode-login">Login</button>
+    </div>
+
+    <div class="role-note" id="role-note">
+      Booking nearby sports turfs &amp; time slots as a Player.
+    </div>
+
+    <div class="auth-body">
+      <form id="auth-form">
+        <div class="field" id="name-field">
+          <label for="name">Full Name *</label>
+          <input type="text" id="name" placeholder="Enter your full name" required />
+        </div>
+
+        <div class="field">
+          <label for="mobile">Mobile Number * (10 digits)</label>
+          <div class="otp-row">
+            <input type="tel" id="mobile" maxlength="10" placeholder="9876543210" required />
+            <button type="button" class="btn btn-gold btn-sm" id="send-otp-btn">Send OTP</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="otp">Enter OTP *</label>
+          <input type="text" id="otp" maxlength="6" placeholder="6-digit OTP" required />
+        </div>
+
+        <div class="field" id="gmail-field">
+          <label for="gmail">Gmail (Optional)</label>
+          <input type="email" id="gmail" placeholder="name@gmail.com (optional)" />
+        </div>
+
+        <div class="field" id="locality-field">
+          <label for="locality">Your Locality / City *</label>
+          <input type="text" id="locality" placeholder="e.g., Hassan, Indiranagar" required />
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="submit-btn">
+          Verify OTP &amp; Register as Player
+        </button>
+      </form>
+
+      <div class="bottom-switch" id="bottom-switch">
+        <span id="bottom-switch-text">Already registered?</span>
+        <button type="button" class="bottom-switch-btn" id="bottom-switch-btn">Login</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Location Permission Modal -->
+  <div class="loc-modal" id="loc-modal">
+    <div class="loc-card">
+      <div style="font-size:2.8rem; margin-bottom:10px;">📍</div>
+      <h2>Allow Location Access</h2>
+      <p>
+        PlaySpot uses your location to show nearby sports turfs in your locality (for players) and set your turf's map position (for owners).
+      </p>
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <button type="button" class="btn btn-primary" id="allow-loc-btn">Allow Location</button>
+        <button type="button" class="btn btn-outline" id="skip-loc-btn">Skip for Now</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="ps-toast"></div>
+
+  <script>
+    (function () {
+      const isRegisteredUser = localStorage.getItem('playspot_registered') === 'true';
+      let currentRole = 'player';
+      let currentMode = 'register';
+      let pendingUser = null;
+      let toastTimer = null;
+
+      function notify(msg, isError, duration) {
+        const el = document.getElementById('ps-toast');
+        if (!el) { alert(msg); return; }
+        el.textContent = msg;
+        el.classList.toggle('error', !!isError);
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), duration || 4500);
+      }
+
+      async function safeFetch(url, options) {
+        const res = await fetch(url, options);
+        const text = await res.text();
+        let data = {};
+        try {
+          data = JSON.parse(text);
+        } catch (_) {
+          throw new Error('Server did not return JSON. Check api/auth.php');
+        }
+        if (!res.ok) throw new Error(data.error || 'Request failed');
+        return data;
+      }
+
+      function updateUI() {
+        const isOwner = currentRole === 'owner';
+        const isRegister = currentMode === 'register';
+
+        document.getElementById('role-player').classList.toggle('active', !isOwner);
+        document.getElementById('role-owner').classList.toggle('active', isOwner);
+        document.getElementById('mode-register').classList.toggle('active', isRegister);
+        document.getElementById('mode-login').classList.toggle('active', !isRegister);
+
+        document.getElementById('mode-tabs').style.display = isRegisteredUser ? 'none' : 'grid';
+
+        document.getElementById('name-field').style.display = isRegister ? 'block' : 'none';
+        document.getElementById('gmail-field').style.display = isRegister ? 'block' : 'none';
+        document.getElementById('locality-field').style.display = isRegister ? 'block' : 'none';
+        document.getElementById('name').required = isRegister;
+        document.getElementById('locality').required = isRegister;
+
+        const roleLabel = isOwner ? 'Admin / Turf Owner' : 'Player';
+        document.getElementById('role-note').textContent = isOwner
+          ? 'Manage your turf, slots, pricing, QR payments & bookings as an Owner.'
+          : 'Booking nearby sports turfs & time slots as a Player.';
+
+        document.getElementById('submit-btn').textContent = isRegister
+          ? 'Verify OTP & Register as ' + roleLabel
+          : 'Verify OTP & Login as ' + roleLabel;
+
+        const switchText = document.getElementById('bottom-switch-text');
+        const switchBtn = document.getElementById('bottom-switch-btn');
+        if (isRegister) {
+          switchText.textContent = 'Already registered?';
+          switchBtn.textContent = 'Login';
+        } else {
+          switchText.textContent = 'New user?';
+          switchBtn.textContent = 'Register';
+        }
+      }
+
+      async function sendOtp() {
+        const mobile = document.getElementById('mobile').value.trim();
+        if (!/^\d{10}$/.test(mobile)) {
+          notify('Please enter a valid 10-digit mobile number first.', true);
+          return;
+        }
+        try {
+          const data = await safeFetch('api/auth.php?action=send_otp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ mobile: mobile })
+          });
+          notify(data.message + ' (Demo OTP: ' + data.demo_otp + ')', false, 9000);
+        } catch (e) {
+          notify(e.message, true);
+        }
+      }
+
+      async function submitAuth(ev) {
+        ev.preventDefault();
+        const payload = {
+          role: currentRole,
+          name: document.getElementById('name').value.trim(),
+          mobile: document.getElementById('mobile').value.trim(),
+          otp: document.getElementById('otp').value.trim(),
+          gmail: document.getElementById('gmail').value.trim(),
+          locality: document.getElementById('locality').value.trim()
+        };
+        try {
+          const data = await safeFetch('api/auth.php?action=' + currentMode, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          localStorage.setItem('playspot_registered', 'true');
+          localStorage.setItem('playspot_last_role', data.user.role);
+          pendingUser = data.user;
+          document.getElementById('loc-modal').classList.add('show');
+        } catch (e) {
+          notify(e.message, true);
+        }
+      }
+
+      function redirectDashboard() {
+        window.location.href = (pendingUser && pendingUser.role === 'owner')
+          ? 'owner-dashboard.html'
+          : 'player-dashboard.html';
+      }
+
+      async function grantLocationAndGo() {
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+            async function (pos) {
+              try {
+                await safeFetch('api/auth.php?action=update_location', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ lat: pos.coords.latitude, lng: pos.coords.longitude })
+                });
+              } catch (_) {}
+              redirectDashboard();
+            },
+            function () { redirectDashboard(); },
+            { enableHighAccuracy: true, timeout: 8000 }
+          );
+        } else {
+          redirectDashboard();
+        }
+      }
+
+      document.getElementById('role-player').addEventListener('click', function () {
+        currentRole = 'player';
+        updateUI();
+      });
+      document.getElementById('role-owner').addEventListener('click', function () {
+        currentRole = 'owner';
+        updateUI();
+      });
+      document.getElementById('mode-register').addEventListener('click', function () {
+        currentMode = 'register';
+        updateUI();
+      });
+      document.getElementById('mode-login').addEventListener('click', function () {
+        currentMode = 'login';
+        updateUI();
+      });
+      document.getElementById('bottom-switch-btn').addEventListener('click', function () {
+        currentMode = (currentMode === 'register') ? 'login' : 'register';
+        updateUI();
+      });
+      document.getElementById('send-otp-btn').addEventListener('click', sendOtp);
+      document.getElementById('auth-form').addEventListener('submit', submitAuth);
+      document.getElementById('allow-loc-btn').addEventListener('click', grantLocationAndGo);
+      document.getElementById('skip-loc-btn').addEventListener('click', redirectDashboard);
+
+      const params = new URLSearchParams(window.location.search);
+      const urlMode = params.get('mode');
+      const lastRole = localStorage.getItem('playspot_last_role');
+
+      if (lastRole === 'owner' || lastRole === 'player') currentRole = lastRole;
+      if (urlMode === 'login' || (!urlMode && isRegisteredUser)) currentMode = 'login';
+      updateUI();
+    })();
+  </script>
+</body>
+</html>

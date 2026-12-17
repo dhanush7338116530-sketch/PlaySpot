@@ -1,0 +1,6 @@
+.git
+.gitignore
+vendor
+uploads/*
+test_db.php
+*.md

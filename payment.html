@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlaySpot — Payment</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Rajdhani:wght@600;700&family=Russo+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <style>
+    :root {
+      --green-dark: #0b3326;
+      --green-main: #14533d;
+      --green-light: #1f7a58;
+      --gold: #d4a843;
+      --muted: #5c6f65;
+      --danger: #c0392b;
+      --shadow: 0 10px 30px rgba(11, 51, 38, 0.14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+      background:
+        linear-gradient(135deg, rgba(11, 51, 38, 0.9), rgba(20, 83, 61, 0.82)),
+        url('https://images.unsplash.com/photo-1575361204480-aadea25e6e68?auto=format&fit=crop&w=1500&q=80') center/cover fixed;
+      min-height: 100vh;
+      padding: 28px 14px;
+    }
+    .pay-wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 20px;
+    }
+    @media (max-width: 720px) {
+      .pay-wrap { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+    .card h2 {
+      font-family: 'Russo One', sans-serif;
+      color: var(--green-dark);
+      font-size: 1.35rem;
+      margin-bottom: 12px;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 9px 0;
+      border-bottom: 1px solid #e4ece7;
+      font-size: 0.92rem;
+    }
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      padding-top: 12px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--green-main);
+    }
+    .pay-opt {
+      border: 1.5px solid #cbd6cf;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+    }
+    .pay-opt.active {
+      border-color: var(--green-main);
+      background: #eff7f2;
+    }
+    .pay-opt input { width: auto; }
+    .pay-detail-box {
+      background: #f6faf7;
+      border: 1px dashed #9fb5a8;
+      border-radius: 12px;
+      padding: 14px;
+      margin: 12px 0 16px;
+      text-align: center;
+    }
+    .qr-img {
+      max-width: 210px;
+      width: 100%;
+      border-radius: 10px;
+      border: 2px solid var(--green-main);
+      margin: 8px auto;
+      display: block;
+    }
+    .field { margin-bottom: 12px; text-align: left; }
+    .field label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--green-dark);
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd6cf;
+      border-radius: 10px;
+      font-size: 0.93rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 11px;
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 1.08rem;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--green-main); color: #fff; width: 100%; }
+    .btn-primary:hover { background: var(--green-light); }
+    .btn-outline { background: transparent; border: 2px solid var(--green-main); color: var(--green-main); width: 100%; margin-top: 8px; }
+    .wait-banner {
+      background: #fff3cd;
+      color: #856404;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+    #ps-toast {
+      position: fixed; top: 20px; right: 20px; max-width: 340px;
+      background: var(--green-dark); color: #fff; border-left: 5px solid var(--gold);
+      padding: 14px 18px; border-radius: 10px; z-index: 10000;
+      transform: translateX(140%); transition: transform 0.3s ease;
+    }
+    #ps-toast.show { transform: translateX(0); }
+    #ps-toast.error { border-left-color: var(--danger); }
+    #ps-loader {
+      position: fixed; inset: 0; background: rgba(11, 51, 38, 0.86);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 16px; z-index: 9999; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    }
+    #ps-loader.active { opacity: 1; pointer-events: all; }
+    .loader-track { width: 220px; height: 54px; position: relative; border-bottom: 3px solid rgba(212, 168, 67, 0.65); overflow: hidden; }
+    .rolling-ball { position: absolute; bottom: 4px; font-size: 2.2rem; animation: rollAcross 1.3s ease-in-out infinite; }
+    .loader-text { color: #fff; font-weight: 600; }
+    @keyframes rollAcross {
+      0% { left: -40px; transform: rotate(0deg); }
+      50% { transform: rotate(360deg) translateY(-12px); }
+      100% { left: 220px; transform: rotate(720deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="pay-wrap">
+    <!-- Left: Booking Summary -->
+    <div class="card">
+      <h2>Booking Summary</h2>
+      <div id="wait-note" class="wait-banner" style="display:none;">
+        This slot is currently full. Confirming will place you on the automatic waiting list.
+      </div>
+      <div class="summary-row"><span>Turf</span><strong id="s-turf">-</strong></div>
+      <div class="summary-row"><span>Locality</span><strong id="s-loc">-</strong></div>
+      <div class="summary-row"><span>Sport / Game</span><strong id="s-sport">-</strong></div>
+      <div class="summary-row"><span>Date</span><strong id="s-date">-</strong></div>
+      <div class="summary-row"><span>Slot</span><strong id="s-slot">-</strong></div>
+      <div class="summary-row"><span>Mode</span><strong id="s-mode" style="text-transform:capitalize;">-</strong></div>
+      <div class="summary-total"><span>Total Payable</span><span id="s-amount">₹0</span></div>
+      <button type="button" class="btn btn-outline" id="back-btn">← Change Turf / Slot</button>
+    </div>
+
+    <!-- Right: Payment Options -->
+    <div class="card">
+      <h2>Choose Payment Method</h2>
+      <div id="pay-methods-list"></div>
+      <div id="pay-detail-box" class="pay-detail-box"></div>
+      <div class="field">
+        <label for="pay-ref">Transaction / UTR Reference (optional)</label>
+        <input type="text" id="pay-ref" placeholder="Enter UPI ref / UTR number (auto-generated if blank)" />
+      </div>
+      <button type="button" class="btn btn-primary" id="confirm-pay-btn">Complete Payment &amp; Book</button>
+    </div>
+  </div>
+
+  <script src="assets/js/app.js"></script>
+  <script>
+    if (typeof window.ensureOverlays !== 'function') {
+      window.ensureOverlays = function () {
+        if (!document.getElementById('ps-loader')) {
+          const l = document.createElement('div');
+          l.id = 'ps-loader';
+          l.innerHTML = '<div class="loader-track"><div class="rolling-ball" id="ps-ball">⚽</div></div><div class="loader-text" id="ps-loader-text">Processing payment...</div>';
+          document.body.appendChild(l);
+        }
+        if (!document.getElementById('ps-toast')) {
+          const t = document.createElement('div');
+          t.id = 'ps-toast';
+          document.body.appendChild(t);
+        }
+      };
+    }
+    if (typeof window.showLoader !== 'function') {
+      window.showLoader = function (text) {
+        window.ensureOverlays();
+        document.getElementById('ps-loader-text').textContent = text || 'Processing...';
+        document.getElementById('ps-loader').classList.add('active');
+      };
+    }
+    if (typeof window.hideLoader !== 'function') {
+      window.hideLoader = function () {
+        const el = document.getElementById('ps-loader');
+        if (el) el.classList.remove('active');
+      };
+    }
+    if (typeof window.showToast !== 'function') {
+      let _tt = null;
+      window.showToast = function (msg, isError) {
+        window.ensureOverlays();
+        const el = document.getElementById('ps-toast');
+        el.textContent = msg;
+        el.classList.toggle('error', !!isError);
+        el.classList.add('show');
+        clearTimeout(_tt);
+        _tt = setTimeout(() => el.classList.remove('show'), 4500);
+      };
+    }
+    if (typeof window.goToPage !== 'function') {
+      window.goToPage = function (url, text) {
+        window.showLoader(text || 'Loading...');
+        setTimeout(() => { window.location.href = url; }, 450);
+      };
+    }
+    if (typeof window.apiFetch !== 'function') {
+      window.apiFetch = async function (url, options, loaderText) {
+        window.showLoader(loaderText || 'Please wait...');
+        try {
+          const res = await fetch(url, options || {});
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Request failed');
+          return data;
+        } finally {
+          window.hideLoader();
+        }
+      };
+    }
+
+    const METHOD_LABELS = {
+      upi: '📱 UPI / Scan QR Code',
+      card: '💳 Debit / Credit Card',
+      netbanking: '🏦 Net Banking',
+      cash: '💵 Pay at Ground'
+    };
+
+    let draft = null;
+    let selectedMethod = 'upi';
+
+    function renderMethodDetails() {
+      const box = document.getElementById('pay-detail-box');
+      if (selectedMethod === 'upi') {
+        box.innerHTML = `
+          <div style="font-weight:700; color:var(--green-dark); margin-bottom:6px;">Scan Owner's UPI QR Code</div>
+          ${draft.qr_code ? `<img src="${draft.qr_code}" alt="Owner UPI QR" class="qr-img" />` : '<p style="font-size:0.84rem; color:var(--muted); margin:8px 0;">Owner has not uploaded a QR image yet. Use UPI ID below.</p>'}
+          <div style="font-size:0.9rem; margin-top:6px;">UPI ID: <strong>${draft.upi_id || 'Not provided by owner'}</strong></div>
+        `;
+      } else if (selectedMethod === 'card') {
+        box.innerHTML = `
+          <div class="field"><label>Card Number (Demo)</label><input type="text" placeholder="4532 •••• •••• 1234" maxlength="19" /></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="field"><label>Expiry</label><input type="text" placeholder="MM/YY" maxlength="5" /></div>
+            <div class="field"><label>CVV</label><input type="password" placeholder="123" maxlength="3" /></div>
+          </div>
+          <p style="font-size:0.78rem; color:var(--muted);">Demo checkout for project showcase — no real card charge is made.</p>
+        `;
+      } else if (selectedMethod === 'netbanking') {
+        box.innerHTML = `
+          <div class="field"><label>Select Bank</label>
+            <select><option>State Bank of India</option><option>HDFC Bank</option><option>ICICI Bank</option><option>Axis Bank</option><option>Canara Bank</option></select>
+          </div>
+          ${draft.bank_details ? `<p style="font-size:0.84rem; color:#3a4f44;"><strong>Owner Bank Details:</strong> ${draft.bank_details}</p>` : ''}
+        `;
+      } else {
+        box.innerHTML = `<p style="font-size:0.9rem; color:#3a4f44;">Please pay <strong>₹${draft.amount}</strong> directly at the turf counter before your slot begins.</p>`;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      window.ensureOverlays();
+      const raw = sessionStorage.getItem('playspot_draft_booking');
+      if (!raw) {
+        window.goToPage('player-dashboard.html', 'Returning to dashboard...');
+        return;
+      }
+      draft = JSON.parse(raw);
+
+      document.getElementById('s-turf').textContent = draft.turf_name;
+      document.getElementById('s-loc').textContent = draft.locality;
+      document.getElementById('s-sport').textContent = draft.sport;
+      document.getElementById('s-date').textContent = draft.date;
+      document.getElementById('s-slot').textContent = draft.slot;
+      document.getElementById('s-mode').textContent = draft.slot_mode;
+      document.getElementById('s-amount').textContent = '₹' + draft.amount;
+      if (draft.is_waitlist) {
+        document.getElementById('wait-note').style.display = 'block';
+        document.getElementById('confirm-pay-btn').textContent = 'Join Waiting List';
+      }
+
+      const methods = (draft.payment_methods && draft.payment_methods.length) ? draft.payment_methods : ['upi'];
+      selectedMethod = methods[0];
+
+      const listEl = document.getElementById('pay-methods-list');
+      listEl.innerHTML = methods.map((m, idx) => `
+        <label class="pay-opt ${idx === 0 ? 'active' : ''}" data-method="${m}">
+          <input type="radio" name="paymethod" value="${m}" ${idx === 0 ? 'checked' : ''} />
+          <span>${METHOD_LABELS[m] || m.toUpperCase()}</span>
+        </label>
+      `).join('');
+
+      listEl.querySelectorAll('.pay-opt').forEach(label => {
+        label.addEventListener('click', () => {
+          listEl.querySelectorAll('.pay-opt').forEach(l => l.classList.remove('active'));
+          label.classList.add('active');
+          selectedMethod = label.dataset.method;
+          renderMethodDetails();
+        });
+      });
+      renderMethodDetails();
+
+      document.getElementById('back-btn').addEventListener('click', () => {
+        window.goToPage('player-dashboard.html', 'Back to turfs...');
+      });
+
+      document.getElementById('confirm-pay-btn').addEventListener('click', async () => {
+        try {
+          const data = await window.apiFetch('api/bookings.php?action=create', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              turf_id: draft.turf_id,
+              date: draft.date,
+              slot: draft.slot,
+              sport: draft.sport,
+              payment_method: selectedMethod,
+              payment_ref: document.getElementById('pay-ref').value.trim()
+            })
+          }, 'Confirming your slot...');
+
+          sessionStorage.setItem('playspot_last_booking', JSON.stringify(data.booking));
+          sessionStorage.removeItem('playspot_draft_booking');
+          window.goToPage('payment-confirm.html', 'Generating confirmation...');
+        } catch (e) {
+          window.showToast(e.message, true);
+        }
+      });
+    });
+  </script>
+</body>
+</html>

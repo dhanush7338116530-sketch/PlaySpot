@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlaySpot — Booking Confirmation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Rajdhani:wght@600;700&family=Russo+One&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 50% 30%, rgba(31, 122, 88, 0.45), rgba(6, 26, 19, 0.94)),
+        url('https://images.unsplash.com/photo-1529900748604-07564a03e7a6?auto=format&fit=crop&w=1500&q=80') center/cover fixed;
+    }
+    .confirm-card {
+      background: #fff;
+      border-radius: 22px;
+      max-width: 480px;
+      width: 100%;
+      padding: 32px 26px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+      border-top: 6px solid #d4a843;
+    }
+    .icon-circle {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      background: #d4f5e2;
+      animation: popIn 0.6s cubic-bezier(0.22, 1.45, 0.36, 1) forwards;
+    }
+    .icon-circle.wait { background: #fff3cd; }
+    @keyframes popIn {
+      from { transform: scale(0.2); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    h1 {
+      font-family: 'Russo One', sans-serif;
+      color: #0b3326;
+      font-size: 1.7rem;
+      margin-bottom: 6px;
+    }
+    .sub {
+      color: #5c6f65;
+      font-size: 0.92rem;
+      margin-bottom: 18px;
+    }
+    .receipt {
+      background: #f5f9f6;
+      border: 1.5px solid #dce6e0;
+      border-radius: 14px;
+      padding: 14px 16px;
+      text-align: left;
+      margin-bottom: 18px;
+      font-size: 0.9rem;
+    }
+    .r-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px solid #e4ece7;
+    }
+    .r-row:last-child { border-bottom: none; }
+    .countdown-box {
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #14533d;
+      margin-bottom: 14px;
+    }
+    .bar-wrap {
+      height: 6px;
+      background: #e4ece7;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #14533d, #d4a843);
+      animation: shrink15 15s linear forwards;
+    }
+    @keyframes shrink15 { to { width: 0%; } }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 11px;
+      background: #14533d;
+      color: #fff;
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 1.08rem;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { background: #1f7a58; }
+  </style>
+</head>
+<body>
+  <div class="confirm-card">
+    <div class="icon-circle" id="c-icon">✅</div>
+    <h1 id="c-title">Booking Confirmed!</h1>
+    <p class="sub" id="c-sub">Your payment has been recorded and your turf slot is reserved.</p>
+
+    <div class="receipt" id="c-receipt"></div>
+
+    <div class="countdown-box">
+      Redirecting to Player Dashboard in <span id="sec">15</span> seconds...
+    </div>
+    <div class="bar-wrap"><div class="bar-fill"></div></div>
+    <a href="player-dashboard.html" class="btn">Go to Player Dashboard Now →</a>
+  </div>
+
+  <script>
+    const raw = sessionStorage.getItem('playspot_last_booking');
+    if (raw) {
+      const b = JSON.parse(raw);
+      const isWait = b.status === 'waitlisted';
+      if (isWait) {
+        document.getElementById('c-icon').textContent = '⏳';
+        document.getElementById('c-icon').classList.add('wait');
+        document.getElementById('c-title').textContent = 'Added to Waitlist!';
+        document.getElementById('c-sub').textContent = 'This slot is full right now. You will be promoted automatically if a player cancels.';
+      }
+      document.getElementById('c-receipt').innerHTML = `
+        <div class="r-row"><span>Turf</span><strong>${b.turf_name}</strong></div>
+        <div class="r-row"><span>Game / Sport</span><strong>${b.sport}</strong></div>
+        <div class="r-row"><span>Date</span><strong>${b.date}</strong></div>
+        <div class="r-row"><span>Slot</span><strong>${b.slot}</strong></div>
+        <div class="r-row"><span>Amount</span><strong>₹${b.amount}</strong></div>
+        <div class="r-row"><span>Payment</span><strong style="text-transform:uppercase;">${b.payment_method} (${b.payment_status})</strong></div>
+        <div class="r-row"><span>Booking Status</span><strong style="text-transform:uppercase;">${b.status}</strong></div>
+        <div class="r-row"><span>Reference ID</span><strong>${b.payment_ref || '-'}</strong></div>
+      `;
+    } else {
+      document.getElementById('c-receipt').innerHTML = '<p style="text-align:center; color:#5c6f65;">No recent booking found. Returning to your dashboard.</p>';
+    }
+
+    let seconds = 15;
+    const secEl = document.getElementById('sec');
+    const timer = setInterval(() => {
+      seconds--;
+      if (seconds <= 0) {
+        clearInterval(timer);
+        window.location.href = 'player-dashboard.html';
+      } else {
+        secEl.textContent = seconds;
+      }
+    }, 1000);
+  </script>
+</body>
+</html>

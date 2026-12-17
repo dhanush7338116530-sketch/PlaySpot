@@ -1,0 +1,5 @@
+vendor/
+uploads/*
+!uploads/.gitkeep
+test_db.php
+.env

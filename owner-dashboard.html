@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlaySpot — Owner / Admin Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Rajdhani:wght@600;700&family=Russo+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <style>
+    :root {
+      --green-dark: #0b3326;
+      --green-main: #14533d;
+      --green-light: #1f7a58;
+      --gold: #d4a843;
+      --muted: #5c6f65;
+      --danger: #c0392b;
+      --shadow: 0 10px 30px rgba(11, 51, 38, 0.12);
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+      background: #eef3f0;
+      margin: 0;
+    }
+
+    .navbar .brand {
+      font-family: 'Russo One', sans-serif;
+      letter-spacing: 1.5px;
+    }
+
+    .hero-banner {
+      background:
+        linear-gradient(120deg, rgba(11, 51, 38, 0.9), rgba(20, 83, 61, 0.72)),
+        url('https://images.unsplash.com/photo-1575361204480-aadea25e6e68?auto=format&fit=crop&w=1500&q=80') center/cover no-repeat;
+      color: #fff;
+      padding: 30px 26px;
+      border-radius: 18px;
+      margin-bottom: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-banner h1 {
+      font-family: 'Russo One', sans-serif;
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 16px 18px;
+      border-left: 5px solid var(--gold);
+      box-shadow: var(--shadow);
+    }
+
+    .stat-card .num {
+      font-family: 'Russo One', sans-serif;
+      font-size: 1.7rem;
+      color: var(--green-dark);
+    }
+
+    .stat-card .lbl {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .section-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .section-tab {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 2px solid var(--green-main);
+      background: #fff;
+      color: var(--green-main);
+      cursor: pointer;
+    }
+
+    .section-tab.active {
+      background: var(--green-main);
+      color: #fff;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .check-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding: 8px 0;
+    }
+
+    .check-group label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .check-group input[type="checkbox"] {
+      width: auto;
+    }
+
+    .preview-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .preview-strip img {
+      width: 96px;
+      height: 70px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 2px solid #cbd6cf;
+    }
+
+    .turf-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 16px;
+    }
+
+    .turf-card {
+      background: #fff;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      border: 1px solid #dde6e0;
+    }
+
+    .turf-card img {
+      width: 100%;
+      height: 165px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .turf-card-body { padding: 16px; }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 10px;
+      border-bottom: 1px solid #e4ece7;
+    }
+
+    th {
+      background: #f0f6f3;
+      color: var(--green-dark);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .chip {
+      display: inline-block;
+      background: #e9f3ee;
+      color: var(--green-dark);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin: 2px 3px 2px 0;
+    }
+
+    /* Built-in fallback Toast & Loader */
+    #ps-toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      max-width: 360px;
+      background: var(--green-dark);
+      color: #fff;
+      border-left: 5px solid var(--gold);
+      padding: 14px 18px;
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      z-index: 10000;
+      transform: translateX(140%);
+      transition: transform 0.3s ease;
+      font-size: 0.92rem;
+    }
+    #ps-toast.show { transform: translateX(0); }
+    #ps-toast.error { border-left-color: var(--danger); }
+
+    #ps-loader {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 51, 38, 0.85);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    #ps-loader.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">PLAY SPOT • OWNER</div>
+    <div style="display:flex; align-items:center; gap:12px;">
+      <span id="owner-name" style="font-size:0.9rem; opacity:0.9;"></span>
+      <button type="button" class="btn btn-gold btn-sm" id="logout-btn">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="hero-banner">
+      <div>
+        <h1>Turf Command Center</h1>
+        <p style="opacity:0.9; font-size:0.95rem;">Register grounds, manage timings, maintenance, UPI QR codes, slot overrides &amp; automatic waitlists.</p>
+      </div>
+      <button type="button" class="btn btn-gold" id="new-turf-btn">+ Register New Turf</button>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card"><div class="num" id="stat-turfs">0</div><div class="lbl">Registered Turfs</div></div>
+      <div class="stat-card"><div class="num" id="stat-confirmed">0</div><div class="lbl">Confirmed Bookings</div></div>
+      <div class="stat-card"><div class="num" id="stat-waitlisted">0</div><div class="lbl">Waiting List</div></div>
+      <div class="stat-card"><div class="num" id="stat-hold">0</div><div class="lbl">On Hold</div></div>
+    </div>
+
+    <div class="section-tabs">
+      <button type="button" class="section-tab active" data-panel="panel-turfs">My Turfs</button>
+      <button type="button" class="section-tab" data-panel="panel-form">Register / Edit Turf</button>
+      <button type="button" class="section-tab" data-panel="panel-overrides">Special Slot Availability</button>
+      <button type="button" class="section-tab" data-panel="panel-bookings">Bookings &amp; Waitlist</button>
+    </div>
+
+    <!-- PANEL 1: MY TURFS -->
+    <section class="panel active" id="panel-turfs">
+      <div class="turf-grid" id="turf-grid"></div>
+    </section>
+
+    <!-- PANEL 2: REGISTER / EDIT TURF -->
+    <section class="panel" id="panel-form">
+      <div class="card">
+        <h2 style="font-family:'Russo One',sans-serif; color:var(--green-dark); margin-bottom:14px;" id="form-title">Register Your Turf</h2>
+        <form id="turf-form">
+          <input type="hidden" id="turf-id" />
+          <div class="grid-2">
+            <div class="field">
+              <label for="t-name">Turf Name *</label>
+              <input type="text" id="t-name" placeholder="e.g., GreenField Arena" required />
+            </div>
+            <div class="field">
+              <label for="t-locality">Locality / City *</label>
+              <input type="text" id="t-locality" placeholder="e.g., Hassan" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="t-address">Full Address</label>
+            <input type="text" id="t-address" placeholder="Street, landmark, pin code" />
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="t-sports">Available Sports (comma separated) *</label>
+              <input type="text" id="t-sports" placeholder="Football, Cricket, Badminton" required />
+            </div>
+            <div class="field">
+              <label for="t-facilities">Facilities Provided (comma separated)</label>
+              <input type="text" id="t-facilities" placeholder="Floodlights, Parking, Drinking Water, Washroom" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="t-desc">About Your Turf</label>
+            <textarea id="t-desc" rows="2" placeholder="Describe turf quality, rules, size, etc."></textarea>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="t-slot-mode">Slot Scheduling Mode</label>
+              <select id="t-slot-mode">
+                <option value="hourly">Hourly Basis</option>
+                <option value="daily">Day Basis (Full Day)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="t-status">Turf Status</label>
+              <select id="t-status">
+                <option value="open">Open for Bookings</option>
+                <option value="maintenance">Closed due to Maintenance</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="t-hourly-price">Hourly Price (₹)</label>
+              <input type="number" id="t-hourly-price" min="0" placeholder="800" />
+            </div>
+            <div class="field">
+              <label for="t-daily-price">Full-Day Price (₹)</label>
+              <input type="number" id="t-daily-price" min="0" placeholder="5000" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="t-open">Opening Time</label>
+              <input type="time" id="t-open" value="06:00" />
+            </div>
+            <div class="field">
+              <label for="t-close">Closing Time</label>
+              <input type="time" id="t-close" value="22:00" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="t-maint-note">Maintenance Note (shown when closed)</label>
+            <input type="text" id="t-maint-note" placeholder="e.g., Grass resurfacing until Friday" />
+          </div>
+
+          <div class="field">
+            <label>Accepted Payment Options</label>
+            <div class="check-group">
+              <label><input type="checkbox" name="payopt" value="upi" checked /> UPI / QR</label>
+              <label><input type="checkbox" name="payopt" value="card" checked /> Card</label>
+              <label><input type="checkbox" name="payopt" value="netbanking" /> Net Banking</label>
+              <label><input type="checkbox" name="payopt" value="cash" /> Pay at Ground</label>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="t-upi">UPI ID</label>
+              <input type="text" id="t-upi" placeholder="yourturf@upi" />
+            </div>
+            <div class="field">
+              <label for="t-bank">Bank / Other Payment Details</label>
+              <input type="text" id="t-bank" placeholder="Account name, bank, IFSC (optional)" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="t-image-upload">Upload Turf Images (multiple allowed)</label>
+              <input type="file" id="t-image-upload" accept="image/*" />
+              <div class="preview-strip" id="turf-img-preview"></div>
+            </div>
+            <div class="field">
+              <label for="t-qr-upload">Upload UPI QR Code Image</label>
+              <input type="file" id="t-qr-upload" accept="image/*" />
+              <div class="preview-strip" id="qr-img-preview"></div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:10px; margin-top:10px;">
+            <button type="submit" class="btn btn-primary" id="save-turf-btn">Save Turf</button>
+            <button type="button" class="btn btn-outline" id="reset-form-btn">Clear Form</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- PANEL 3: SPECIAL SLOT OVERRIDES -->
+    <section class="panel" id="panel-overrides">
+      <div class="card">
+        <h2 style="font-family:'Russo One',sans-serif; color:var(--green-dark); margin-bottom:10px;">Special-Case Slot Availability</h2>
+        <p style="font-size:0.9rem; color:var(--muted); margin-bottom:16px;">On normal days, slot availability auto-updates based on bookings. Use this tool only when you need to manually block or reopen a specific slot.</p>
+        <div class="grid-2">
+          <div class="field">
+            <label for="ov-turf">Select Turf</label>
+            <select id="ov-turf"></select>
+          </div>
+          <div class="field">
+            <label for="ov-date">Date</label>
+            <input type="date" id="ov-date" />
+          </div>
+          <div class="field">
+            <label for="ov-slot">Slot (e.g., 06:00 - 07:00 or Full Day)</label>
+            <input type="text" id="ov-slot" placeholder="06:00 - 07:00" />
+          </div>
+          <div class="field">
+            <label for="ov-state">Action</label>
+            <select id="ov-state">
+              <option value="blocked">Block Slot (Unavailable)</option>
+              <option value="open">Force Open</option>
+              <option value="remove">Remove Override (Auto)</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" id="save-override-btn">Apply Override</button>
+        <div id="ov-list" style="margin-top:18px;"></div>
+      </div>
+    </section>
+
+    <!-- PANEL 4: BOOKINGS & WAITLIST -->
+    <section class="panel" id="panel-bookings">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <h2 style="font-family:'Russo One',sans-serif; color:var(--green-dark);">Bookings &amp; Auto-Waitlist</h2>
+          <button type="button" class="btn btn-outline btn-sm" id="refresh-bookings-btn">Refresh</button>
+        </div>
+        <p style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">When a confirmed or held booking is cancelled, the next player on the waiting list for that exact turf, date, and slot is automatically promoted to <strong>Confirmed</strong>.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Turf</th>
+                <th>Player</th>
+                <th>Sport</th>
+                <th>Date &amp; Slot</th>
+                <th>Amount / Pay</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="bookings-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="assets/js/app.js"></script>
+  <script>
+    // Safe fallback helpers in case assets/js/app.js fails to load
+    if (typeof window.ensureOverlays !== 'function') {
+      window.ensureOverlays = function () {
+        if (!document.getElementById('ps-loader')) {
+          const loader = document.createElement('div');
+          loader.id = 'ps-loader';
+          loader.innerHTML = '<div class="loader-track"><div class="rolling-ball" id="ps-ball">⚽</div></div><div class="loader-text" id="ps-loader-text">Loading PlaySpot...</div>';
+          document.body.appendChild(loader);
+        }
+        if (!document.getElementById('ps-toast')) {
+          const toast = document.createElement('div');
+          toast.id = 'ps-toast';
+          document.body.appendChild(toast);
+        }
+      };
+    }
+
+    if (typeof window.showLoader !== 'function') {
+      window.showLoader = function (text) {
+        window.ensureOverlays();
+        const t = document.getElementById('ps-loader-text');
+        if (t) t.textContent = text || 'Loading PlaySpot...';
+        document.getElementById('ps-loader').classList.add('active');
+      };
+    }
+
+    if (typeof window.hideLoader !== 'function') {
+      window.hideLoader = function () {
+        const el = document.getElementById('ps-loader');
+        if (el) el.classList.remove('active');
+      };
+    }
+
+    if (typeof window.showToast !== 'function') {
+      let _toastTimer = null;
+      window.showToast = function (msg, isError, duration) {
+        window.ensureOverlays();
+        const el = document.getElementById('ps-toast');
+        el.textContent = msg;
+        el.classList.toggle('error', !!isError);
+        el.classList.add('show');
+        clearTimeout(_toastTimer);
+        _toastTimer = setTimeout(() => el.classList.remove('show'), duration || 4500);
+      };
+    }
+
+    if (typeof window.goToPage !== 'function') {
+      window.goToPage = function (url, text) {
+        window.showLoader(text || 'Loading...');
+        setTimeout(() => { window.location.href = url; }, 350);
+      };
+    }
+
+    if (typeof window.apiFetch !== 'function') {
+      window.apiFetch = async function (url, options, loaderText) {
+        window.showLoader(loaderText || 'Please wait...');
+        try {
+          const res = await fetch(url, options || {});
+          const text = await res.text();
+          let data = {};
+          try {
+            data = JSON.parse(text);
+          } catch (_) {
+            throw new Error('Server did not return JSON from ' + url);
+          }
+          if (!res.ok) throw new Error(data.error || 'Request failed');
+          return data;
+        } finally {
+          window.hideLoader();
+        }
+      };
+    }
+
+    const FALLBACK_IMG = 'https://images.unsplash.com/photo-1529900748604-07564a03e7a6?auto=format&fit=crop&w=900&q=80';
+    let ownerTurfs = [];
+    let uploadedImages = [];
+    let uploadedQr = '';
+
+    function switchPanel(panelId) {
+      document.querySelectorAll('.section-tab').forEach(b => b.classList.toggle('active', b.dataset.panel === panelId));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === panelId));
+    }
+
+    function renderPreviews() {
+      const imgWrap = document.getElementById('turf-img-preview');
+      imgWrap.innerHTML = uploadedImages.map((src, i) =>
+        `<div style="position:relative;">
+          <img src="${src}" alt="Turf" />
+          <button type="button" onclick="removeImg(${i})" style="position:absolute;top:2px;right:2px;background:#c0392b;color:#fff;border:none;border-radius:50%;width:20px;height:20px;cursor:pointer;font-size:12px;">×</button>
+        </div>`
+      ).join('');
+      const qrWrap = document.getElementById('qr-img-preview');
+      qrWrap.innerHTML = uploadedQr ? `<img src="${uploadedQr}" alt="UPI QR" />` : '';
+    }
+
+    window.removeImg = function (i) {
+      uploadedImages.splice(i, 1);
+      renderPreviews();
+    };
+
+    function resetTurfForm() {
+      document.getElementById('turf-form').reset();
+      document.getElementById('turf-id').value = '';
+      document.getElementById('form-title').textContent = 'Register Your Turf';
+      uploadedImages = [];
+      uploadedQr = '';
+      renderPreviews();
+    }
+
+    window.editTurf = function (id) {
+      const t = ownerTurfs.find(x => x.id === id);
+      if (!t) return;
+      document.getElementById('turf-id').value = t.id;
+      document.getElementById('t-name').value = t.name;
+      document.getElementById('t-locality').value = t.locality;
+      document.getElementById('t-address').value = t.address;
+      document.getElementById('t-sports').value = (t.sports || []).join(', ');
+      document.getElementById('t-facilities').value = (t.facilities || []).join(', ');
+      document.getElementById('t-desc').value = t.description;
+      document.getElementById('t-slot-mode').value = t.slot_mode;
+      document.getElementById('t-status').value = t.status;
+      document.getElementById('t-hourly-price').value = t.hourly_price;
+      document.getElementById('t-daily-price').value = t.daily_price;
+      document.getElementById('t-open').value = t.open_time;
+      document.getElementById('t-close').value = t.close_time;
+      document.getElementById('t-maint-note').value = t.maintenance_note;
+      document.getElementById('t-upi').value = t.upi_id;
+      document.getElementById('t-bank').value = t.bank_details;
+
+      document.querySelectorAll('input[name="payopt"]').forEach(cb => {
+        cb.checked = (t.payment_methods || []).includes(cb.value);
+      });
+
+      uploadedImages = [...(t.images || [])];
+      uploadedQr = t.qr_code || '';
+      renderPreviews();
+      document.getElementById('form-title').textContent = 'Edit Turf — ' + t.name;
+      switchPanel('panel-form');
+    };
+
+    window.toggleMaintenance = async function (id, currentStatus) {
+      const next = currentStatus === 'maintenance' ? 'open' : 'maintenance';
+      const note = next === 'maintenance' ? (prompt('Enter maintenance reason (optional):', 'Scheduled turf maintenance') || '') : '';
+      try {
+        await window.apiFetch('api/turfs.php?action=set_status', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ turf_id: id, status: next, maintenance_note: note })
+        }, 'Updating turf status...');
+        window.showToast(next === 'maintenance' ? 'Turf marked closed for maintenance.' : 'Turf reopened for bookings.');
+        await loadTurfs();
+      } catch (e) {
+        window.showToast(e.message, true);
+      }
+    };
+
+    function renderTurfs() {
+      document.getElementById('stat-turfs').textContent = ownerTurfs.length;
+      const grid = document.getElementById('turf-grid');
+      const ovSelect = document.getElementById('ov-turf');
+
+      if (!ownerTurfs.length) {
+        grid.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center;">
+          <p style="color:var(--muted); margin-bottom:12px;">No turfs registered yet. Add your first sports ground to make it visible to players.</p>
+          <button type="button" class="btn btn-primary" onclick="switchPanel('panel-form')">Register Your Turf</button>
+        </div>`;
+        ovSelect.innerHTML = '';
+        document.getElementById('ov-list').innerHTML = '';
+        return;
+      }
+
+      grid.innerHTML = ownerTurfs.map(t => {
+        const img = (t.images && t.images[0]) ? t.images[0] : FALLBACK_IMG;
+        const badge = t.status === 'maintenance'
+          ? '<span class="badge badge-closed">Maintenance</span>'
+          : '<span class="badge badge-open">Open</span>';
+        const price = t.slot_mode === 'daily' ? `₹${t.daily_price}/day` : `₹${t.hourly_price}/hr`;
+        return `
+          <div class="turf-card">
+            <img src="${img}" alt="${t.name}" />
+            <div class="turf-card-body">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <h3 style="color:var(--green-dark);">${t.name}</h3>
+                ${badge}
+              </div>
+              <p style="font-size:0.86rem; color:var(--muted); margin-bottom:6px;">📍 ${t.locality} · 🕒 ${t.open_time}–${t.close_time} · <strong>${price}</strong></p>
+              <div style="margin-bottom:10px;">
+                ${(t.sports || []).map(s => `<span class="chip">${s}</span>`).join('')}
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="editTurf('${t.id}')">Edit</button>
+                <button type="button" class="btn ${t.status === 'maintenance' ? 'btn-gold' : 'btn-danger'} btn-sm" onclick="toggleMaintenance('${t.id}', '${t.status}')">
+                  ${t.status === 'maintenance' ? 'Reopen Turf' : 'Set Maintenance'}
+                </button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+      ovSelect.innerHTML = ownerTurfs.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+      renderOverrides();
+    }
+
+    function renderOverrides() {
+      const id = document.getElementById('ov-turf').value;
+      const t = ownerTurfs.find(x => x.id === id);
+      const wrap = document.getElementById('ov-list');
+      if (!t || !t.special_overrides || !Object.keys(t.special_overrides).length) {
+        wrap.innerHTML = '<p style="font-size:0.86rem; color:var(--muted);">No manual slot overrides set for this turf (normal auto mode active).</p>';
+        return;
+      }
+      wrap.innerHTML = Object.entries(t.special_overrides).map(([k, v]) => {
+        const [d, s] = k.split('|');
+        return `<span class="chip">${d} · ${s}: <strong>${v}</strong></span>`;
+      }).join(' ');
+    }
+
+    async function loadTurfs() {
+      const data = await window.apiFetch('api/turfs.php?action=mine', {}, 'Loading your turfs...');
+      ownerTurfs = data.turfs || [];
+      renderTurfs();
+    }
+
+    async function loadBookings() {
+      const data = await window.apiFetch('api/bookings.php?action=owner_bookings', {}, 'Loading bookings...');
+      const list = data.bookings || [];
+      document.getElementById('stat-confirmed').textContent = list.filter(b => b.status === 'confirmed').length;
+      document.getElementById('stat-waitlisted').textContent = list.filter(b => b.status === 'waitlisted').length;
+      document.getElementById('stat-hold').textContent = list.filter(b => b.status === 'hold').length;
+
+      const tbody = document.getElementById('bookings-tbody');
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:20px;">No bookings yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(b => {
+        const badgeCls = b.status === 'confirmed' ? 'badge-open'
+          : b.status === 'waitlisted' ? 'badge-wait'
+          : b.status === 'hold' ? 'badge-hold' : 'badge-closed';
+        return `
+          <tr>
+            <td><strong>${b.turf_name}</strong></td>
+            <td>${b.player_name}<br><small style="color:var(--muted);">${b.player_mobile}</small></td>
+            <td>${b.sport}</td>
+            <td>${b.date}<br><small>${b.slot}</small></td>
+            <td>₹${b.amount}<br><small style="text-transform:uppercase;">${b.payment_method}</small></td>
+            <td><span class="badge ${badgeCls}">${b.status}</span></td>
+            <td style="white-space:nowrap;">
+              ${b.status !== 'confirmed' && b.status !== 'cancelled' ? `<button class="btn btn-primary btn-sm" onclick="updateBooking('${b.id}','confirmed')">Confirm</button>` : ''}
+              ${b.status === 'confirmed' ? `<button class="btn btn-gold btn-sm" onclick="updateBooking('${b.id}','hold')">Hold</button>` : ''}
+              ${b.status !== 'cancelled' ? `<button class="btn btn-danger btn-sm" onclick="updateBooking('${b.id}','cancelled')">Cancel</button>` : ''}
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    window.updateBooking = async function (id, status) {
+      try {
+        const data = await window.apiFetch('api/bookings.php?action=update_status', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ booking_id: id, status })
+        }, 'Updating booking...');
+        if (data.promoted) {
+          window.showToast(`Cancelled. Waitlisted player ${data.promoted.player_name} was auto-promoted to Confirmed!`, false, 6500);
+        } else {
+          window.showToast(`Booking updated to ${status}.`);
+        }
+        await loadBookings();
+      } catch (e) {
+        window.showToast(e.message, true);
+      }
+    };
+
+    async function uploadFile(inputEl, type) {
+      const file = inputEl.files[0];
+      if (!file) return;
+      const fd = new FormData();
+      fd.append('file', file);
+      window.showLoader(type === 'qr' ? 'Uploading QR code...' : 'Uploading turf image...');
+      try {
+        const res = await fetch('api/upload.php?type=' + type, { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Upload failed');
+        if (type === 'qr') uploadedQr = data.url;
+        else uploadedImages.push(data.url);
+        renderPreviews();
+        window.showToast('Image uploaded!');
+      } catch (e) {
+        window.showToast(e.message, true);
+      } finally {
+        window.hideLoader();
+        inputEl.value = '';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      window.ensureOverlays();
+
+      document.querySelectorAll('.section-tab').forEach(btn =>
+        btn.addEventListener('click', () => switchPanel(btn.dataset.panel))
+      );
+      document.getElementById('new-turf-btn').addEventListener('click', () => { resetTurfForm(); switchPanel('panel-form'); });
+      document.getElementById('reset-form-btn').addEventListener('click', resetTurfForm);
+      document.getElementById('ov-turf').addEventListener('change', renderOverrides);
+      document.getElementById('refresh-bookings-btn').addEventListener('click', loadBookings);
+      document.getElementById('t-image-upload').addEventListener('change', e => uploadFile(e.target, 'turf'));
+      document.getElementById('t-qr-upload').addEventListener('change', e => uploadFile(e.target, 'qr'));
+
+      document.getElementById('logout-btn').addEventListener('click', async () => {
+        try { await window.apiFetch('api/auth.php?action=logout', {}, 'Logging out...'); } catch (_) {}
+        window.goToPage('register.html?mode=login', 'See you next match!');
+      });
+
+      document.getElementById('save-override-btn').addEventListener('click', async () => {
+        const turf_id = document.getElementById('ov-turf').value;
+        const date = document.getElementById('ov-date').value;
+        const slot = document.getElementById('ov-slot').value.trim();
+        const state = document.getElementById('ov-state').value;
+        try {
+          await window.apiFetch('api/turfs.php?action=set_override', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ turf_id, date, slot, state })
+          }, 'Saving slot override...');
+          window.showToast('Slot override updated!');
+          await loadTurfs();
+        } catch (e) {
+          window.showToast(e.message, true);
+        }
+      });
+
+      document.getElementById('turf-form').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const payOpts = Array.from(document.querySelectorAll('input[name="payopt"]:checked')).map(c => c.value);
+        const payload = {
+          id: document.getElementById('turf-id').value,
+          name: document.getElementById('t-name').value.trim(),
+          locality: document.getElementById('t-locality').value.trim(),
+          address: document.getElementById('t-address').value.trim(),
+          sports: document.getElementById('t-sports').value.trim(),
+          facilities: document.getElementById('t-facilities').value.trim(),
+          description: document.getElementById('t-desc').value.trim(),
+          slot_mode: document.getElementById('t-slot-mode').value,
+          status: document.getElementById('t-status').value,
+          hourly_price: document.getElementById('t-hourly-price').value || 0,
+          daily_price: document.getElementById('t-daily-price').value || 0,
+          open_time: document.getElementById('t-open').value,
+          close_time: document.getElementById('t-close').value,
+          maintenance_note: document.getElementById('t-maint-note').value.trim(),
+          payment_methods: payOpts,
+          upi_id: document.getElementById('t-upi').value.trim(),
+          bank_details: document.getElementById('t-bank').value.trim(),
+          images: uploadedImages,
+          qr_code: uploadedQr
+        };
+        try {
+          await window.apiFetch('api/turfs.php?action=save', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          }, 'Saving turf...');
+          window.showToast('Turf saved successfully!');
+          resetTurfForm();
+          await loadTurfs();
+          switchPanel('panel-turfs');
+        } catch (e) {
+          window.showToast(e.message, true);
+        }
+      });
+
+      try {
+        const me = await window.apiFetch('api/auth.php?action=me', {}, 'Loading dashboard...');
+        if (!me.user || me.user.role !== 'owner') {
+          window.goToPage('register.html?mode=login', 'Please login as Turf Owner');
+          return;
+        }
+        document.getElementById('owner-name').textContent = 'Hi, ' + me.user.name;
+        await loadTurfs();
+        await loadBookings();
+      } catch (e) {
+        window.showToast(e.message, true);
+      }
+    });
+  </script>
+</body>
+</html>

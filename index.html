@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Play Spot — Find Grounds · Book Slots · Play Together</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Rajdhani:ital,wght@0,600;0,700;1,700&family=Russo+One&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #fff;
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(31, 122, 88, 0.45), rgba(6, 26, 19, 0.92)),
+        url('https://images.unsplash.com/photo-1529900748604-07564a03e7a6?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+      overflow: hidden;
+      padding: 20px;
+    }
+
+    .brand-badge {
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 0.92rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #d4f5e2;
+      background: rgba(20, 83, 61, 0.65);
+      border: 1px solid rgba(212, 168, 67, 0.45);
+      padding: 6px 18px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      opacity: 0;
+      animation: fadeDown 0.6s ease 0.15s forwards;
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .title {
+      font-family: 'Russo One', sans-serif;
+      font-size: clamp(3.6rem, 11.5vw, 7.6rem);
+      text-transform: uppercase;
+      letter-spacing: 4px;
+      line-height: 1;
+      background: linear-gradient(180deg, #ffe394 0%, #d4a843 55%, #b3831e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.55));
+      animation: jumpPop 1.05s cubic-bezier(0.22, 1.45, 0.36, 1) forwards;
+    }
+
+    @keyframes jumpPop {
+      0%   { opacity: 0; transform: scale(0.2) translateY(95px); }
+      60%  { opacity: 1; transform: scale(1.1) translateY(-16px); }
+      80%  { transform: scale(0.96) translateY(6px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .tagline {
+      margin-top: 22px;
+      font-family: 'Rajdhani', sans-serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: clamp(1.2rem, 3.2vw, 2.2rem);
+      text-transform: uppercase;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      letter-spacing: 2px;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+    }
+
+    .tagline span {
+      opacity: 0;
+      display: inline-block;
+      transform: translateY(28px) scale(0.65);
+      animation: wordPop 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) forwards;
+    }
+    .tagline span:nth-child(1) { animation-delay: 0.9s; }
+    .tagline span:nth-child(2) { animation-delay: 1.12s; }
+    .tagline span:nth-child(3) { animation-delay: 1.32s; color: #f5cc66; }
+    .tagline span:nth-child(4) { animation-delay: 1.52s; }
+    .tagline span:nth-child(5) { animation-delay: 1.75s; }
+    .tagline span:nth-child(6) { animation-delay: 1.95s; color: #f5cc66; }
+    .tagline span:nth-child(7) { animation-delay: 2.15s; }
+    .tagline span:nth-child(8) { animation-delay: 2.38s; }
+
+    @keyframes wordPop {
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .progress-wrap {
+      margin-top: 44px;
+      width: min(340px, 85vw);
+      height: 6px;
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #27ae60, #f5cc66);
+      animation: fill5s 5s linear forwards;
+    }
+
+    @keyframes fill5s { to { width: 100%; } }
+
+    .redirect-note {
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.78);
+      letter-spacing: 0.4px;
+    }
+
+    .skip-btn {
+      margin-top: 14px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 600;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(245, 204, 102, 0.55);
+      padding: 9px 22px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .skip-btn:hover {
+      background: rgba(212, 168, 67, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .floating-balls {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: -1;
+    }
+    .floating-balls span {
+      position: absolute;
+      font-size: 2.5rem;
+      opacity: 0.16;
+      animation: drift 8s linear infinite;
+    }
+    @keyframes drift {
+      0%   { transform: translateY(110vh) rotate(0deg); }
+      100% { transform: translateY(-20vh) rotate(720deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="floating-balls">
+    <span style="left:8%; animation-delay:0s;">⚽</span>
+    <span style="left:28%; animation-delay:2s;">🏀</span>
+    <span style="left:55%; animation-delay:1s;">🏏</span>
+    <span style="left:78%; animation-delay:3s;">🎾</span>
+    <span style="left:90%; animation-delay:0.5s;">🏐</span>
+  </div>
+
+  <div class="brand-badge">Community Sports Booking</div>
+  <div class="title">Play Spot</div>
+  <div class="tagline">
+    <span>Find</span><span>Grounds</span><span>-</span>
+    <span>Book</span><span>Slots</span><span>-</span>
+    <span>Play</span><span>Together</span>
+  </div>
+
+  <div class="progress-wrap"><div class="progress-bar"></div></div>
+  <div class="redirect-note" id="redirect-note">Taking you to registration...</div>
+  <a href="register.html" class="skip-btn" id="skip-btn">Enter now →</a>
+
+  <script>
+    const isRegistered = localStorage.getItem('playspot_registered') === 'true';
+    const targetUrl = isRegistered ? 'register.html?mode=login' : 'register.html';
+
+    const skipBtn = document.getElementById('skip-btn');
+    const redirectNote = document.getElementById('redirect-note');
+    skipBtn.href = targetUrl;
+
+    if (isRegistered) {
+      redirectNote.textContent = 'Welcome back! Taking you to login...';
+      skipBtn.textContent = 'Go to Login →';
+    }
+
+    setTimeout(() => {
+      window.location.href = targetUrl;
+    }, 5000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlaySpot — Player Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Rajdhani:wght@600;700&family=Russo+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <style>
+    :root {
+      --green-dark: #0b3326;
+      --green-main: #14533d;
+      --green-light: #1f7a58;
+      --gold: #d4a843;
+      --cream: #eef3f0;
+      --muted: #5c6f65;
+      --danger: #c0392b;
+      --shadow: 0 10px 30px rgba(11, 51, 38, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+      background: var(--cream);
+      color: #1c2822;
+      min-height: 100vh;
+    }
+
+    .navbar {
+      background: var(--green-dark);
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 3px solid var(--gold);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .navbar .brand {
+      font-family: 'Russo One', sans-serif;
+      font-size: 1.35rem;
+      letter-spacing: 1.5px;
+      color: var(--gold);
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 22px 18px 40px;
+    }
+
+    .hero-banner {
+      background:
+        linear-gradient(120deg, rgba(11, 51, 38, 0.9), rgba(20, 83, 61, 0.72)),
+        url('https://images.unsplash.com/photo-1529900748604-07564a03e7a6?auto=format&fit=crop&w=1500&q=80') center/cover no-repeat;
+      color: #fff;
+      padding: 28px 24px;
+      border-radius: 18px;
+      margin-bottom: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-banner h1 {
+      font-family: 'Russo One', sans-serif;
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .search-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      width: min(440px, 100%);
+    }
+
+    .search-bar input {
+      flex: 1;
+      min-width: 180px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(255, 255, 255, 0.3);
+      font-size: 0.92rem;
+    }
+
+    .section-heading {
+      font-family: 'Russo One', sans-serif;
+      color: var(--green-dark);
+      font-size: 1.35rem;
+      letter-spacing: 0.6px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Booked Slots Block */
+    .bookings-block {
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 26px;
+      box-shadow: var(--shadow);
+      border-left: 5px solid var(--gold);
+    }
+
+    .booking-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .booking-item {
+      border: 1.5px solid #dce6e0;
+      border-radius: 13px;
+      padding: 14px;
+      background: #f8fbf9;
+    }
+
+    .booking-item h4 {
+      color: var(--green-dark);
+      margin-bottom: 6px;
+      font-size: 1.02rem;
+    }
+
+    .booking-meta {
+      font-size: 0.85rem;
+      color: #3a4f44;
+      line-height: 1.55;
+      margin-bottom: 10px;
+    }
+
+    /* Turf Cards */
+    .turf-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 18px;
+    }
+
+    .turf-card {
+      background: #fff;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      border: 1px solid #dde6e0;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease;
+    }
+
+    .turf-card:hover { transform: translateY(-3px); }
+
+    .turf-card img {
+      width: 100%;
+      height: 175px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .turf-card-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .chip {
+      display: inline-block;
+      background: #e9f3ee;
+      color: var(--green-dark);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.77rem;
+      font-weight: 600;
+      margin: 2px 3px 2px 0;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .badge-open { background: #d4f5e2; color: #0e6036; }
+    .badge-closed { background: #fde2e1; color: #a8231a; }
+    .badge-wait { background: #fff3cd; color: #856404; }
+    .badge-hold { background: #e3e8ff; color: #2b3f99; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border: none;
+      border-radius: 10px;
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--green-main); color: #fff; }
+    .btn-primary:hover { background: var(--green-light); }
+    .btn-gold { background: var(--gold); color: var(--green-dark); }
+    .btn-outline { background: transparent; border: 2px solid var(--green-main); color: var(--green-main); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 6px 12px; font-size: 0.85rem; }
+
+    /* Slot Selection Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 26, 19, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+    }
+    .modal-backdrop.show { display: flex; }
+
+    .modal-box {
+      background: #fff;
+      border-radius: 18px;
+      width: 100%;
+      max-width: 660px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .slot-btn {
+      border: 1.5px solid #cbd6cf;
+      border-radius: 10px;
+      padding: 10px 8px;
+      background: #fff;
+      cursor: pointer;
+      text-align: center;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.83rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .slot-btn small {
+      display: block;
+      margin-top: 3px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .slot-btn.available { border-color: #1f7a58; color: #0e6036; }
+    .slot-btn.available:hover { background: #e8f6ee; }
+    .slot-btn.waitlist { border-color: #d4a843; color: #856404; background: #fffbf0; }
+    .slot-btn.blocked { border-color: #e0b4b4; color: #a8231a; background: #fdf2f2; cursor: not-allowed; opacity: 0.7; }
+    .slot-btn.selected {
+      background: var(--green-main);
+      color: #fff;
+      border-color: var(--green-dark);
+    }
+    .slot-btn.selected small { color: #ffe394; }
+
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: var(--green-dark);
+      margin-bottom: 5px;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd6cf;
+      border-radius: 10px;
+      font-size: 0.93rem;
+    }
+
+    /* Built-in fallback Toast & Rolling Ball Loader */
+    #ps-toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      max-width: 360px;
+      background: var(--green-dark);
+      color: #fff;
+      border-left: 5px solid var(--gold);
+      padding: 14px 18px;
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      z-index: 10000;
+      transform: translateX(140%);
+      transition: transform 0.3s ease;
+      font-size: 0.92rem;
+    }
+    #ps-toast.show { transform: translateX(0); }
+    #ps-toast.error { border-left-color: var(--danger); }
+
+    #ps-loader {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 51, 38, 0.86);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    #ps-loader.active { opacity: 1; pointer-events: all; }
+    .loader-track {
+      width: 220px;
+      height: 54px;
+      position: relative;
+      border-bottom: 3px solid rgba(212, 168, 67, 0.65);
+      overflow: hidden;
+    }
+    .rolling-ball {
+      position: absolute;
+      bottom: 4px;
+      font-size: 2.2rem;
+      animation: rollAcross 1.3s ease-in-out infinite;
+    }
+    .loader-text { color: #fff; font-weight: 600; font-size: 0.95rem; }
+    @keyframes rollAcross {
+      0%   { left: -40px; transform: rotate(0deg) translateY(0); }
+      25%  { transform: rotate(180deg) translateY(-14px); }
+      50%  { transform: rotate(360deg) translateY(0); }
+      75%  { transform: rotate(540deg) translateY(-10px); }
+      100% { left: 220px; transform: rotate(720deg) translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">PLAY SPOT • PLAYER</div>
+    <div style="display:flex; align-items:center; gap:12px;">
+      <span id="player-name" style="font-size:0.9rem; opacity:0.9;"></span>
+      <button type="button" class="btn btn-gold btn-sm" id="logout-btn">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="hero-banner">
+      <div>
+        <h1>Find Your Ground</h1>
+        <p style="opacity:0.9; font-size:0.95rem;">Discover nearby sports turfs, check real-time slots, and book instantly.</p>
+      </div>
+      <div class="search-bar">
+        <input type="text" id="locality-filter" placeholder="Filter by locality (e.g., Hassan)" />
+        <button type="button" class="btn btn-gold" id="search-btn">Search</button>
+        <button type="button" class="btn btn-outline" style="color:#fff; border-color:#fff;" id="show-all-btn">All</button>
+      </div>
+    </div>
+
+    <!-- Booked Turfs & Slots Block -->
+    <section class="bookings-block" id="my-bookings-section">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <h2 class="section-heading" style="margin:0;">🎟️ My Bookings &amp; Waitlist</h2>
+        <button type="button" class="btn btn-outline btn-sm" id="refresh-bookings-btn">Refresh</button>
+      </div>
+      <div id="my-bookings-list" class="booking-grid"></div>
+    </section>
+
+    <!-- Available Turfs in Locality -->
+    <section>
+      <h2 class="section-heading">🏟️ Turfs Near You</h2>
+      <div id="turf-grid" class="turf-grid"></div>
+    </section>
+  </main>
+
+  <!-- Slot Selection Modal -->
+  <div class="modal-backdrop" id="slot-modal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:12px;">
+        <div>
+          <h2 id="modal-turf-name" style="font-family:'Russo One',sans-serif; color:var(--green-dark);">Turf Name</h2>
+          <p id="modal-turf-meta" style="font-size:0.86rem; color:var(--muted); margin-top:3px;"></p>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="close-modal-btn">✕ Close</button>
+      </div>
+
+      <p id="modal-turf-desc" style="font-size:0.88rem; color:#3a4f44; margin-bottom:10px;"></p>
+      <div id="modal-facilities" style="margin-bottom:14px;"></div>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px;">
+        <div class="field">
+          <label for="pick-date">Select Date *</label>
+          <input type="date" id="pick-date" />
+        </div>
+        <div class="field">
+          <label for="pick-sport">Select Sport *</label>
+          <select id="pick-sport"></select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label id="slot-heading">Available Slots</label>
+        <div id="slot-grid" class="slot-grid"></div>
+      </div>
+
+      <div id="selected-summary" style="background:#f0f6f3; padding:12px 14px; border-radius:10px; font-size:0.9rem; margin:14px 0; display:none;"></div>
+
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button type="button" class="btn btn-outline" id="cancel-modal-btn">Cancel</button>
+        <button type="button" class="btn btn-primary" id="proceed-pay-btn" disabled>Proceed to Payment →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/app.js"></script>
+  <script>
+    // Safe fallback helpers
+    const _PS_BALLS = ['⚽', '🏀', '🏏', '🎾', '🏐'];
+    let _bIdx = 0;
+
+    if (typeof window.ensureOverlays !== 'function') {
+      window.ensureOverlays = function () {
+        if (!document.getElementById('ps-loader')) {
+          const l = document.createElement('div');
+          l.id = 'ps-loader';
+          l.innerHTML = '<div class="loader-track"><div class="rolling-ball" id="ps-ball">⚽</div></div><div class="loader-text" id="ps-loader-text">Loading PlaySpot...</div>';
+          document.body.appendChild(l);
+        }
+        if (!document.getElementById('ps-toast')) {
+          const t = document.createElement('div');
+          t.id = 'ps-toast';
+          document.body.appendChild(t);
+        }
+      };
+    }
+    if (typeof window.showLoader !== 'function') {
+      window.showLoader = function (text) {
+        window.ensureOverlays();
+        const b = document.getElementById('ps-ball');
+        if (b) b.textContent = _PS_BALLS[_bIdx++ % _PS_BALLS.length];
+        const t = document.getElementById('ps-loader-text');
+        if (t) t.textContent = text || 'Loading PlaySpot...';
+        document.getElementById('ps-loader').classList.add('active');
+      };
+    }
+    if (typeof window.hideLoader !== 'function') {
+      window.hideLoader = function () {
+        const el = document.getElementById('ps-loader');
+        if (el) el.classList.remove('active');
+      };
+    }
+    if (typeof window.showToast !== 'function') {
+      let _tt = null;
+      window.showToast = function (msg, isError, duration) {
+        window.ensureOverlays();
+        const el = document.getElementById('ps-toast');
+        el.textContent = msg;
+        el.classList.toggle('error', !!isError);
+        el.classList.add('show');
+        clearTimeout(_tt);
+        _tt = setTimeout(() => el.classList.remove('show'), duration || 4500);
+      };
+    }
+    if (typeof window.goToPage !== 'function') {
+      window.goToPage = function (url, text) {
+        window.showLoader(text || 'Loading...');
+        setTimeout(() => { window.location.href = url; }, 400);
+      };
+    }
+    if (typeof window.apiFetch !== 'function') {
+      window.apiFetch = async function (url, options, loaderText) {
+        window.showLoader(loaderText || 'Please wait...');
+        try {
+          const res = await fetch(url, options || {});
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Request failed');
+          return data;
+        } finally {
+          window.hideLoader();
+        }
+      };
+    }
+
+    const FALLBACK_IMG = 'https://images.unsplash.com/photo-1551958219-acbc608c6377?auto=format&fit=crop&w=900&q=80';
+    let allTurfs = [];
+    let activeTurf = null;
+    let selectedSlot = null;
+    let selectedSlotWaitlist = false;
+
+    function todayISO() {
+      const d = new Date();
+      return d.toISOString().split('T')[0];
+    }
+
+    function pad2(n) { return String(n).padStart(2, '0'); }
+
+    function buildSlotsForTurf(turf) {
+      if (turf.slot_mode === 'daily') {
+        return ['Full Day (' + turf.open_time + ' - ' + turf.close_time + ')'];
+      }
+      const openH = parseInt((turf.open_time || '06:00').split(':')[0], 10);
+      const closeH = parseInt((turf.close_time || '22:00').split(':')[0], 10);
+      const slots = [];
+      for (let h = openH; h < closeH; h++) {
+        slots.push(`${pad2(h)}:00 - ${pad2(h + 1)}:00`);
+      }
+      return slots;
+    }
+
+    function renderBookings(list) {
+      const wrap = document.getElementById('my-bookings-list');
+      if (!list.length) {
+        wrap.innerHTML = '<p style="color:var(--muted); font-size:0.9rem; grid-column:1/-1;">You have no bookings yet. Pick a turf below to reserve your first slot!</p>';
+        return;
+      }
+      wrap.innerHTML = list.map(b => {
+        const cls = b.status === 'confirmed' ? 'badge-open'
+          : b.status === 'waitlisted' ? 'badge-wait'
+          : b.status === 'hold' ? 'badge-hold' : 'badge-closed';
+        const payLabel = b.payment_status === 'pending_waitlist' ? 'Pending (Waitlist)' : 'Paid (' + b.payment_method.toUpperCase() + ')';
+        return `
+          <div class="booking-item">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+              <h4>${b.turf_name}</h4>
+              <span class="badge ${cls}">${b.status}</span>
+            </div>
+            <div class="booking-meta">
+              <strong>Game:</strong> ${b.sport}<br>
+              <strong>Date &amp; Slot:</strong> ${b.date} · ${b.slot}<br>
+              <strong>Amount:</strong> ₹${b.amount} · <strong>Payment:</strong> ${payLabel}<br>
+              <strong>Ref:</strong> ${b.payment_ref || '—'}
+            </div>
+            ${b.status !== 'cancelled' ? `<button type="button" class="btn btn-danger btn-sm" onclick="cancelMyBooking('${b.id}')">Cancel Booking</button>` : ''}
+          </div>`;
+      }).join('');
+    }
+
+    window.cancelMyBooking = async function (id) {
+      if (!confirm('Cancel this booking? If anyone is on the waiting list, they will be automatically promoted.')) return;
+      try {
+        const data = await window.apiFetch('api/bookings.php?action=player_cancel', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ booking_id: id })
+        }, 'Cancelling booking...');
+        if (data.promoted) {
+          window.showToast(`Booking cancelled. ${data.promoted.player_name} on the waitlist was auto-promoted!`, false, 6000);
+        } else {
+          window.showToast('Booking cancelled.');
+        }
+        await loadMyBookings();
+      } catch (e) {
+        window.showToast(e.message, true);
+      }
+    };
+
+    function renderTurfs(turfs) {
+      const grid = document.getElementById('turf-grid');
+      if (!turfs.length) {
+        grid.innerHTML = `<div style="background:#fff; padding:26px; border-radius:16px; text-align:center; grid-column:1/-1; box-shadow:var(--shadow);">
+          <p style="color:var(--muted);">No turfs found for this locality yet. Try clicking <strong>All</strong> or searching another area.</p>
+        </div>`;
+        return;
+      }
+      grid.innerHTML = turfs.map(t => {
+        const img = (t.images && t.images[0]) ? t.images[0] : FALLBACK_IMG;
+        const isMaint = t.status === 'maintenance';
+        const price = t.slot_mode === 'daily' ? `₹${t.daily_price} / day` : `₹${t.hourly_price} / hr`;
+        return `
+          <div class="turf-card">
+            <img src="${img}" alt="${t.name}" />
+            <div class="turf-card-body">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+                <h3 style="color:var(--green-dark);">${t.name}</h3>
+                <span class="badge ${isMaint ? 'badge-closed' : 'badge-open'}">${isMaint ? 'Maintenance' : 'Open'}</span>
+              </div>
+              <p style="font-size:0.86rem; color:var(--muted); margin-bottom:6px;">📍 ${t.locality} · 🕒 ${t.open_time} – ${t.close_time}</p>
+              <p style="font-size:0.95rem; font-weight:700; color:var(--green-main); margin-bottom:8px;">${price} <span style="font-weight:500; font-size:0.82rem; color:var(--muted);">(${t.slot_mode} slots)</span></p>
+              <div style="margin-bottom:10px;">
+                ${(t.sports || []).map(s => `<span class="chip">${s}</span>`).join('')}
+              </div>
+              ${isMaint && t.maintenance_note ? `<p style="font-size:0.8rem; color:#a8231a; margin-bottom:10px;">⚠️ ${t.maintenance_note}</p>` : ''}
+              <div style="margin-top:auto;">
+                <button type="button" class="btn btn-primary" style="width:100%;" ${isMaint ? 'disabled' : ''} onclick="openTurfModal('${t.id}')">
+                  ${isMaint ? 'Closed for Maintenance' : 'View Slots & Book'}
+                </button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    async function loadMyBookings() {
+      const data = await window.apiFetch('api/bookings.php?action=my_bookings', {}, 'Loading your bookings...');
+      renderBookings(data.bookings || []);
+    }
+
+    async function loadTurfs(locality) {
+      const url = locality ? 'api/turfs.php?action=list&locality=' + encodeURIComponent(locality) : 'api/turfs.php?action=list';
+      const data = await window.apiFetch(url, {}, 'Finding turfs near you...');
+      allTurfs = data.turfs || [];
+      renderTurfs(allTurfs);
+    }
+
+    window.openTurfModal = async function (turfId) {
+      activeTurf = allTurfs.find(t => t.id === turfId);
+      if (!activeTurf) return;
+      selectedSlot = null;
+      selectedSlotWaitlist = false;
+
+      document.getElementById('modal-turf-name').textContent = activeTurf.name;
+      const priceStr = activeTurf.slot_mode === 'daily' ? `₹${activeTurf.daily_price}/day` : `₹${activeTurf.hourly_price}/hr`;
+      document.getElementById('modal-turf-meta').textContent = `📍 ${activeTurf.locality}${activeTurf.address ? ' · ' + activeTurf.address : ''} · 🕒 ${activeTurf.open_time} – ${activeTurf.close_time} · ${priceStr}`;
+      document.getElementById('modal-turf-desc').textContent = activeTurf.description || '';
+      document.getElementById('modal-facilities').innerHTML = (activeTurf.facilities || []).map(f => `<span class="chip">✓ ${f}</span>`).join('');
+
+      const sportSelect = document.getElementById('pick-sport');
+      const sports = (activeTurf.sports && activeTurf.sports.length) ? activeTurf.sports : ['Football'];
+      sportSelect.innerHTML = sports.map(s => `<option value="${s}">${s}</option>`).join('');
+
+      const dateInput = document.getElementById('pick-date');
+      dateInput.min = todayISO();
+      if (!dateInput.value) dateInput.value = todayISO();
+
+      document.getElementById('selected-summary').style.display = 'none';
+      document.getElementById('proceed-pay-btn').disabled = true;
+      document.getElementById('slot-modal').classList.add('show');
+
+      await loadSlotsForDate();
+    };
+
+    async function loadSlotsForDate() {
+      if (!activeTurf) return;
+      const date = document.getElementById('pick-date').value || todayISO();
+      const statusData = await window.apiFetch(
+        `api/bookings.php?action=slot_status&turf_id=${encodeURIComponent(activeTurf.id)}&date=${encodeURIComponent(date)}`,
+        {},
+        'Checking slot availability...'
+      );
+      const bookedMap = statusData.slots || {};
+      const overrides = activeTurf.special_overrides || {};
+      const slots = buildSlotsForTurf(activeTurf);
+      const grid = document.getElementById('slot-grid');
+
+      document.getElementById('slot-heading').textContent = `Available Slots for ${date} (${activeTurf.slot_mode === 'daily' ? 'Full Day' : 'Hourly'})`;
+
+      grid.innerHTML = slots.map(slot => {
+        const key = date + '|' + slot;
+        const ov = overrides[key];
+        const info = bookedMap[slot] || { booked: false, hold: false, waitlist_count: 0 };
+
+        let cls = 'available';
+        let label = 'Available';
+        let disabled = false;
+        let isWait = false;
+
+        if (ov === 'blocked') {
+          cls = 'blocked';
+          label = 'Blocked by Owner';
+          disabled = true;
+        } else if (info.booked || info.hold) {
+          cls = 'waitlist';
+          label = info.waitlist_count > 0 ? `Full · Join Waitlist (${info.waitlist_count})` : 'Full · Join Waitlist';
+          isWait = true;
+        }
+
+        return `<button type="button" class="slot-btn ${cls}" ${disabled ? 'disabled' : ''} data-slot="${slot}" data-wait="${isWait ? '1' : '0'}">
+          ${slot}
+          <small>${label}</small>
+        </button>`;
+      }).join('');
+
+      grid.querySelectorAll('.slot-btn:not([disabled])').forEach(btn => {
+        btn.addEventListener('click', () => {
+          grid.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          selectedSlot = btn.dataset.slot;
+          selectedSlotWaitlist = btn.dataset.wait === '1';
+
+          const price = activeTurf.slot_mode === 'daily' ? activeTurf.daily_price : activeTurf.hourly_price;
+          const summary = document.getElementById('selected-summary');
+          summary.style.display = 'block';
+          summary.innerHTML = selectedSlotWaitlist
+            ? `<strong>Waitlist Mode:</strong> <em>${selectedSlot}</em> is currently full. Proceeding will place you on the <strong>auto-waitlist</strong> and promote you automatically if a booking is cancelled. (₹${price})`
+            : `<strong>Ready to Book:</strong> ${activeTurf.name} · <strong>${selectedSlot}</strong> on <strong>${date}</strong> · Total: <strong>₹${price}</strong>`;
+          document.getElementById('proceed-pay-btn').disabled = false;
+        });
+      });
+    }
+
+    function closeModal() {
+      document.getElementById('slot-modal').classList.remove('show');
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      window.ensureOverlays();
+
+      document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+      document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+      document.getElementById('pick-date').addEventListener('change', () => {
+        selectedSlot = null;
+        document.getElementById('proceed-pay-btn').disabled = true;
+        document.getElementById('selected-summary').style.display = 'none';
+        loadSlotsForDate();
+      });
+
+      document.getElementById('refresh-bookings-btn').addEventListener('click', loadMyBookings);
+      document.getElementById('search-btn').addEventListener('click', () => {
+        loadTurfs(document.getElementById('locality-filter').value.trim());
+      });
+      document.getElementById('show-all-btn').addEventListener('click', () => {
+        document.getElementById('locality-filter').value = '';
+        loadTurfs('');
+      });
+
+      document.getElementById('logout-btn').addEventListener('click', async () => {
+        try { await window.apiFetch('api/auth.php?action=logout', {}, 'Logging out...'); } catch (_) {}
+        window.goToPage('register.html?mode=login', 'See you on the field!');
+      });
+
+      document.getElementById('proceed-pay-btn').addEventListener('click', () => {
+        if (!activeTurf || !selectedSlot) return;
+        const bookingDraft = {
+          turf_id: activeTurf.id,
+          turf_name: activeTurf.name,
+          locality: activeTurf.locality,
+          date: document.getElementById('pick-date').value,
+          slot: selectedSlot,
+          slot_mode: activeTurf.slot_mode,
+          sport: document.getElementById('pick-sport').value,
+          amount: activeTurf.slot_mode === 'daily' ? activeTurf.daily_price : activeTurf.hourly_price,
+          payment_methods: activeTurf.payment_methods || ['upi'],
+          upi_id: activeTurf.upi_id || '',
+          qr_code: activeTurf.qr_code || '',
+          bank_details: activeTurf.bank_details || '',
+          is_waitlist: selectedSlotWaitlist
+        };
+        sessionStorage.setItem('playspot_draft_booking', JSON.stringify(bookingDraft));
+        window.goToPage('payment.html', 'Heading to checkout...');
+      });
+
+      try {
+        const me = await window.apiFetch('api/auth.php?action=me', {}, 'Loading player dashboard...');
+        if (!me.user || me.user.role !== 'player') {
+          window.goToPage('register.html?mode=login', 'Please login as Player');
+          return;
+        }
+        document.getElementById('player-name').textContent = 'Hi, ' + me.user.name;
+        const defaultLoc = me.user.locality || '';
+        document.getElementById('locality-filter').value = defaultLoc;
+        await loadMyBookings();
+        await loadTurfs(defaultLoc);
+        if (!allTurfs.length && defaultLoc) {
+          await loadTurfs('');
+        }
+      } catch (e) {
+        window.showToast(e.message, true);
+      }
+    });
+  </script>
+</body>
+</html>
